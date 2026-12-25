@@ -41,8 +41,9 @@
           <span>Fallow Raffle <span class="divider">|</span> Lexington, Texas</span>
         </a>
         <h1 id="page-title"><span>One hunter wins an</span> <span>$8,000 fallow hunt.</span></h1>
-        <p class="intro" id="intro">Each spot gets a unique random number from 1 to 126. If you get #25, you pay $25.<span class="dates">Get your number on <strong id="assign-day">January 6 at 5 PM CST</strong>.<br>Watch the live drawing on <strong id="draw-day">January 8 at 5 PM CST</strong>.</span></p>
+        <p class="intro" id="intro">Each spot gets a unique random number from 1 to 126. Get #25, pay $25. You don’t need to be present to get your number.<span class="dates">Get your number on <strong id="assign-day">January 6 at 5 PM CST</strong>.<br>Watch the live drawing on <strong id="draw-day">January 8 at 5 PM CST</strong>.</span></p>
         <a class="cta" href="#claim" data-event><strong>Claim my spot</strong><i class="icon right"></i></a>
+        <button class="check-link" type="button" aria-haspopup="dialog" hidden>Check My Number</button>
         <a class="steps" href="#prices" aria-label="Claim a spot, get a random number, pay that amount, then join the live drawing. See how it works.">
           <span><b><em>Step </em>1</b>Claim a spot</span>
           <i class="icon chevrons"></i>
@@ -100,26 +101,6 @@
       </div>
     </section>
 
-    <section id="results" class="wrap block" aria-labelledby="results-title" hidden>
-      <div class="result-search">
-        <div>
-          <p class="kicker">Number assignments</p>
-          <h2 id="results-title">Find your number</h2>
-        </div>
-        <form id="lookup" role="search">
-          <label for="ticket-no">Enter your spot number</label>
-          <div class="field"><input id="ticket-no" required type="number" min="1" max="126" placeholder="1–126" inputmode="numeric">
-            <button class="action primary" aria-label="Look up price"><i class="icon search"></i></button>
-          </div>
-          <output for="ticket-no" id="price-result"></output>
-        </form>
-      </div>
-      <details id="all-results">
-        <summary>All 126 assignments<i class="icon toggle"></i></summary>
-        <ol></ol>
-      </details>
-    </section>
-
     <section id="prices" class="wrap block">
       <div class="labels">
         <div><i class="icon ticket"></i>Limited to 126 spots</div>
@@ -155,6 +136,10 @@
           <p id="schedule">Get your number on Wednesday, January 6 at 5 PM CST. Watch the live drawing on Friday, January 8 at 5 PM CST.</p>
         </details>
         <details>
+          <summary>Do I need to be there to get my number?<i class="icon toggle"></i></summary>
+          <p>No. On January 6, select <strong>Check My Number</strong> at the top or bottom of this page. Starting at 5 PM CST, enter the phone number you used to sign up to see all your numbers and your total.</p>
+        </details>
+        <details>
           <summary>Can two people get the same number?<i class="icon toggle"></i></summary>
           <p id="find">No. Each spot gets its own number. We use each number only once.</p>
         </details>
@@ -165,8 +150,9 @@
       <img src="assets/meadow-bucks.webp" loading="lazy" alt="Fallow bucks in a meadow at sunrise">
       <div>
         <h2 id="closing-title">Join us on January 8</h2>
-        <p id="closing-copy">Have your number handy when we draw the winner.</p>
+        <p id="closing-copy">You don’t need to be present to get your number. Starting January 6 at 5 PM CST, tap “Check My Number” at the top or bottom of this page and enter the phone number you used to sign up.</p>
         <a class="cta" href="#claim" data-event><strong>Claim my spot</strong><i class="icon right"></i></a>
+        <button class="check-link" type="button" aria-haspopup="dialog" hidden>Check My Number</button>
       </div>
     </section>
   </main>
@@ -222,10 +208,22 @@
     </div>
     <div id="confirmed" hidden>
       <h2 id="confirmed-title" tabindex="-1">We’ve got you locked in for <span></span>.</h2>
-      <p>Get your <span id="number-label">number</span> on <strong id="confirmed-assignment"></strong>. Tune in for the live drawing on <strong id="confirmed-date"></strong>. Good luck!</p>
+      <p>You don’t need to be present to get your <span id="number-label">number</span>. Starting <strong id="confirmed-assignment"></strong>, tap “Check My Number” and enter your signup phone number. Tune in for the live drawing on <strong id="confirmed-date"></strong>. Good luck!</p>
       <button type="button" class="cta" id="done">Done</button>
     </div>
     <p class="preview">Triplett Ranch will use your number to contact you about the raffle.</p>
+  </dialog>
+  <dialog id="numbers" aria-labelledby="numbers-title">
+    <form method="dialog"><button class="round" aria-label="Close"><i class="icon close"></i></button></form>
+    <p class="kicker">Triplett Ranch</p>
+    <h2 id="numbers-title">Check My Number</h2>
+    <p id="lookup-hint"></p>
+    <form id="lookup" method="dialog">
+      <label for="lookup-phone">Phone number</label>
+      <input id="lookup-phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="(555) 123-4567">
+      <button class="cta" type="submit">Show my numbers<i class="icon right"></i></button>
+      <div id="lookup-result" role="status"></div>
+    </form>
   </dialog>
   <dialog id="calendar" aria-labelledby="save-title">
     <form method="dialog"><button class="round" aria-label="Close"><i class="icon close"></i></button></form>

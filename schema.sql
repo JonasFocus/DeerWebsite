@@ -14,3 +14,7 @@ CREATE TABLE sessions (
   digest text PRIMARY KEY,
   expires timestamptz NOT NULL
 );
+CREATE TABLE assignments (
+  number smallint PRIMARY KEY CHECK (number BETWEEN 1 AND 126),
+  reservation_id uuid NOT NULL REFERENCES reservations(id)
+);

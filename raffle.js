@@ -4,9 +4,6 @@ const byId = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const config = window.HUNT;
 const count = 126;
-const results = config.results;
-const assigned = Array.isArray(results) && results.length === count &&
-  new Set(results).size === count && results.every(n => Number.isInteger(n) && n >= 1 && n <= count);
 const stream = /^https?:\/\//i.test(config.liveUrl) ? config.liveUrl : '';
 const assignAt = Date.parse(config.assignAt);
 const drawAt = Date.parse(config.drawAt);
@@ -35,7 +32,7 @@ function setActions(title, href) {
   for (const action of actions) {
     action.querySelector('strong').textContent = title;
     action.href = href;
-    if (href === '#claim') action.setAttribute('aria-haspopup', 'dialog');
+    if (href === '#claim' || href === '#numbers') action.setAttribute('aria-haspopup', 'dialog');
     else action.removeAttribute('aria-haspopup');
   }
 }
@@ -227,6 +224,10 @@ function setupEntry() {
 function showPhase(phase) {
   const before = phase === 'before' || phase === 'assigned';
   const today = phase === 'today';
+  byId('lookup').hidden = phase === 'before';
+  byId('lookup-hint').textContent = phase === 'before'
+    ? 'Your numbers will be ready on ' + assignment + '. You don’t need to be present. Come back then with the phone number you used to sign up.'
+    : 'Enter the phone number you used to claim your spots.';
   const date = byId('date');
   date.dateTime = config.hourConfirmed ? config.drawAt : drawDay;
   date.textContent = dayLabel + (config.hourConfirmed ? ' at ' + hour : '');
@@ -239,13 +240,16 @@ function showPhase(phase) {
       byId('units').setAttribute('aria-label', 'Time until the drawing');
     }
     byId('closing-title').textContent = 'Join us on ' + eventLabel(drawAt);
-    if (phase === 'assigned' || assigned || config.spotsFull) {
+    if (phase === 'assigned' || config.spotsFull) {
       if (phase === 'assigned') byId('claim').close();
       const closed = phase === 'assigned' ? 'Entries are closed' : 'All 126 spots claimed';
       document.querySelector('.masthead p').textContent = closed;
-      byId('intro').textContent = (phase === 'assigned' ? 'Have your number ready.' : 'Numbers are assigned on ' + assignment + '.') + ' Watch the live drawing on ' + drawing + '.';
+      byId('intro').textContent = (phase === 'assigned' ? 'Enter the phone number you used to sign up to see your numbers and total.' : 'Numbers are assigned on ' + assignment + '.') + ' Watch the live drawing on ' + drawing + '.';
       byId('claim-help').textContent = closed + '.';
-      setActions(assigned ? 'Find my number' : 'Drawing details', assigned ? '#results' : '#clock');
+      if (phase === 'assigned') {
+        setActions('Check My Number', '#numbers');
+        byId('closing-copy').textContent = 'Check all your numbers with the phone number you used to sign up.';
+      } else setActions('Drawing details', '#clock');
     } else {
       byId('assign-day').textContent = eventLabel(assignAt);
       byId('draw-day').textContent = eventLabel(drawAt);
@@ -289,6 +293,8 @@ function tick() {
     phase = next;
     showPhase(phase);
   }
+  const showLink = phase !== 'assigned' && dateKey(now) >= dateKey(assignAt);
+  for (const link of checkLinks) if (link.hidden === showLink) link.hidden = !showLink;
   if (left) {
     const values = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
     unitFields.forEach((fields, i) => {
@@ -334,28 +340,67 @@ bars.addEventListener('pointermove', event => {
 slider.addEventListener('input', updatePrice);
 updatePrice();
 
-if (assigned) {
-  byId('results').hidden = false;
-  const list = byId('all-results').querySelector('ol');
-  results.forEach((price, i) => {
-    const item = document.createElement('li');
-    const amount = document.createElement('b');
-    amount.textContent = '#' + price + ' · $' + price;
-    item.append('Spot ' + (i + 1), amount);
-    list.append(item);
-  });
-  byId('lookup').addEventListener('submit', event => {
+const checkLinks = all('.check-link');
+const numbersDialog = byId('numbers');
+const lookup = byId('lookup');
+const phoneField = byId('lookup-phone');
+const output = byId('lookup-result');
+const submitLookup = lookup.querySelector('button');
+let pending;
+for (const link of [...checkLinks, ...actions]) {
+  link.addEventListener('click', event => {
+    if (!checkLinks.includes(link) && link.getAttribute('href') !== '#numbers') return;
     event.preventDefault();
-    const number = byId('ticket-no').valueAsNumber;
-    byId('price-result').value = 'Spot ' + number + ' got number ' + results[number - 1] + '. Price $' + results[number - 1] + '.';
-    list.querySelector('.highlight')?.classList.remove('highlight');
-    list.children[number - 1].classList.add('highlight');
-  });
-  byId('ticket-no').addEventListener('input', () => {
-    byId('price-result').value = '';
-    list.querySelector('.highlight')?.classList.remove('highlight');
+    numbersDialog.showModal();
   });
 }
+function resetLookup() {
+  pending?.abort();
+  pending = null;
+  output.replaceChildren();
+  submitLookup.disabled = false;
+}
+numbersDialog.onclose = () => { resetLookup(); lookup.reset(); };
+phoneField.oninput = resetLookup;
+lookup.onsubmit = async event => {
+  event.preventDefault();
+  resetLookup();
+  if (!/^1?\d{10}$/.test(phoneField.value.replace(/[ +().-]/g,''))) {
+    output.textContent = 'Enter a 10-digit phone number.';
+    return;
+  }
+  const request = pending = new AbortController();
+  submitLookup.disabled = true;
+  output.textContent = 'Looking up your spots…';
+  const timeout = setTimeout(() => request.abort(), 15000);
+  try {
+    const response = await fetch('/api/raffle', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'lookup',phone:phoneField.value}), signal:request.signal
+    });
+    const data = await response.json();
+    if (pending !== request) return;
+    if (!response.ok) {
+      output.textContent = data.error || 'Please try again.';
+      return;
+    }
+    const chips = document.createElement('div');
+    for (const number of data.numbers) {
+      const chip = document.createElement('b');
+      chip.textContent = '#' + number;
+      chips.append(chip);
+    }
+    const total = document.createElement('strong');
+    total.textContent = 'Total · $' + data.numbers.reduce((sum,n)=>sum+n,0);
+    output.replaceChildren(data.numbers.length === 1 ? 'Your number' : 'Your numbers', chips, total);
+    output.scrollIntoView({block:'nearest'});
+  } catch {
+    if (pending === request) output.textContent = 'Couldn’t check your numbers. Please try again.';
+  } finally {
+    clearTimeout(timeout);
+    if (pending === request) submitLookup.disabled = false;
+  }
+};
 
 setupCalendar();
 setupEntry();
@@ -412,7 +457,7 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
     if (!event.target.matches(':focus-visible')) return;
     event.target.closest('.hero, .enter')?.classList.add('skip-intro');
   });
-  const targets = all('.fan, .facts a, .drawing, #results, #prices > *, .questions > *, .closing, footer');
+  const targets = all('.fan, .facts a, .drawing, #prices > *, .questions > *, .closing, footer');
   for (const target of targets) {
     if (target.matches('.facts a')) {
       const index = Array.from(target.parentElement.children).indexOf(target);

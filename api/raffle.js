@@ -8,7 +8,7 @@ const fail = (res, status, error) => res.status(status).json({error});
 const cookie = '__Host-ranch';
 const pin = (process.env.ADMIN_PIN || '').trim();
 const inventory = async db => {
-  if (config.spotsFull || config.results.length === 126 || Date.now() >= Date.parse(config.assignAt)) return 0;
+  if (config.spotsFull || Date.now() >= Date.parse(config.assignAt)) return 0;
   return 126 - Number((await db.query('SELECT coalesce(sum(spots),0) AS used FROM reservations')).rows[0].used);
 };
 
@@ -19,10 +19,55 @@ async function limited(key, max) {
   return result.rows[0].hits > max;
 }
 
+const normalizePhone = phone => typeof phone === 'string' ? phone.replace(/[ +().-]/g,'').replace(/^1(?=\d{10}$)/,'') : '';
+
+// The first read after the cutoff assigns every reservation in one transaction.
+// Use the same lock as registration so an in-flight reservation can't be missed.
+async function assignNumbers() {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    await db.query('LOCK TABLE reservations IN SHARE ROW EXCLUSIVE MODE');
+    const {rows} = await db.query(`SELECT r.id, r.spots - count(a.number)::int AS needed
+      FROM reservations r LEFT JOIN assignments a ON a.reservation_id=r.id
+      GROUP BY r.id HAVING count(a.number)<r.spots`);
+    if (rows.length) {
+      const taken = await db.query('SELECT number FROM assignments');
+      const used = new Set(taken.rows.map(row => row.number));
+      const pool = Array.from({length:126}, (_,i)=>i+1).filter(n=>!used.has(n));
+      const numbers = [], ids = [];
+      for (const row of rows) {
+        for (let i=0; i<row.needed; i++) {
+          const [number] = pool.splice(crypto.randomInt(pool.length),1);
+          numbers.push(number);
+          ids.push(row.id);
+        }
+      }
+      await db.query('INSERT INTO assignments(number,reservation_id) SELECT * FROM unnest($1::smallint[], $2::uuid[])',[numbers,ids]);
+    }
+    await db.query('COMMIT');
+  } catch (error) {
+    await db.query('ROLLBACK');
+    throw error;
+  } finally { db.release(); }
+}
+
+async function lookup(body, res, ip) {
+  if (Date.now() < Date.parse(config.assignAt)) return fail(res,403,'Numbers are not available yet.');
+  if (await limited('lookup:'+ip,15)) return fail(res,429,'Too many requests. Try again in 15 minutes.');
+  const phone = normalizePhone(body.phone);
+  if (!/^\d{10}$/.test(phone)) return fail(res,400,'Enter a 10-digit phone number.');
+  await assignNumbers();
+  const {rows} = await pool.query(`SELECT number FROM assignments a JOIN reservations r ON r.id=a.reservation_id
+    WHERE r.phone=$1 ORDER BY number`,[phone]);
+  if (!rows.length) return fail(res,404,'No spots found. Check the phone number you used to sign up.');
+  return res.json({numbers:rows.map(row => row.number)});
+}
+
 async function reserve(body, res, ip) {
   const {id, spots} = body;
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const phone = typeof body.phone === 'string' ? body.phone.replace(/[ +().-]/g,'').replace(/^1(?=\d{10}$)/,'') : '';
+  const phone = normalizePhone(body.phone);
   if (!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
       !name || name.length>100 || /[\x00-\x1f]/.test(name) || !/^\d{10}$/.test(phone) ||
       !Number.isInteger(spots) || spots<1 || spots>25)
@@ -63,6 +108,7 @@ module.exports = async (req,res) => {
     const body=req.body || {};
     const ip=hash((req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0]);
     if (body.action==='claim') return await reserve(body,res,ip);
+    if (body.action==='lookup') return await lookup(body,res,ip);
     const token=(req.headers.cookie||'').match(/(?:^|; )__Host-ranch=([a-f0-9]{64})(?:;|$)/)?.[1];
     const setCookie=(value,age)=>res.setHeader('Set-Cookie',cookie+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age);
     if (body.action==='logout') {
@@ -88,7 +134,10 @@ module.exports = async (req,res) => {
       if (!session.rowCount) return fail(res,401,'Sign in to view entries.');
       expires = session.rows[0].expires.getTime();
     }
-    const entries=await pool.query('SELECT name,phone,spots,created_at FROM reservations ORDER BY created_at DESC');
+    if (Date.now() >= Date.parse(config.assignAt)) await assignNumbers();
+    const entries=await pool.query(`SELECT name,phone,spots,created_at,
+      ARRAY(SELECT number FROM assignments WHERE reservation_id=r.id ORDER BY number) AS numbers
+      FROM reservations r ORDER BY created_at DESC`);
     return res.json({entries:entries.rows,expires});
   } catch {
     return fail(res,503,'Couldn’t reach the database. Please try again.');

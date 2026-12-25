@@ -139,7 +139,7 @@ h2 {font-size:2.2rem;line-height:1.21}
 .labels i {display:block;margin:0 auto .35rem;color:#ef7a30;width:1.58rem;height:1.58rem}
 .block>p {max-width:34rem;font-size:.97rem;margin:1.3rem auto 0;color:#454749;text-wrap:balance}
 .calculator {background:white;border-radius:1.45rem;padding:2.5rem;margin:2.45rem auto 0;text-align:left;box-shadow:0 1.4rem 3rem -2rem #26386938}
-.readout,.ends,.result-search,.field,summary,footer {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.readout,.ends,summary,footer {display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .readout {align-items:end}
 #amt {font-size:5rem;line-height:1;font-weight:600;letter-spacing:-.055em}
 #say {text-align:right;font-size:1.15rem;font-weight:500}
@@ -153,18 +153,6 @@ h2 {font-size:2.2rem;line-height:1.21}
 #n::-moz-range-track {height:4px;background:#e1dfe7}
 #n::-moz-range-thumb {width:14px;height:14px;border:7px solid var(--accent);background:white;border-radius:50%}
 .ends {font-size:.86rem;color:var(--muted)}
-#results {text-align:left}
-.field {gap:.5rem;margin-top:.45rem}
-#ticket-no {padding-inline:1rem;border:1px solid #aaa;border-radius:.65rem;height:3rem;min-width:0;width:11rem}
-#lookup button {border-radius:.65rem;width:3rem;height:3rem;background:var(--accent);color:white}
-#price-result {display:block;margin-top:.5rem;font-weight:650}
-#all-results {margin-top:1.5rem}
-#all-results ol {display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:1px;background:var(--line)}
-#all-results li {padding:.65rem;background:white;font-size:.82rem;color:var(--muted)}
-#all-results b {display:block;font-size:1.46rem;color:var(--ink)}
-#all-results li.highlight {background:var(--accent);color:white}
-#all-results li.highlight b {color:white}
-
 /* Questions and calendar */
 .questions {max-width:42rem;margin:auto}
 .kicker {color:var(--deep);letter-spacing:.09em;font-size:.78rem;text-transform:uppercase;font-weight:680;margin-bottom:.6rem}
@@ -247,8 +235,6 @@ dialog .action:hover {background:var(--paper);border-color:var(--accent)}
   #say {font-size:.94rem}
   .bars {gap:1px}
   .ends {font-size:.78rem;gap:.25rem}
-  .result-search {display:grid;justify-content:stretch}
-  #ticket-no {flex:1;font-size:16px}
   .closing {padding-inline:.65rem;min-height:25rem}
   .closing h2 {font-size:2.1rem}
   .closing p {text-wrap:balance}
@@ -322,7 +308,7 @@ dialog .action:hover {background:var(--paper);border-color:var(--accent)}
 .claim-head p:last-child {font-size:.95rem;color:var(--muted)}
 #entry,#review {position:static;padding:0 var(--pad)}
 #entry label,#review dt {display:block;font-size:max(.89rem,14px);font-weight:620;letter-spacing:-.015em}
-#entry input:not([type=range]) {font:inherit;font-size:16px;color:inherit;width:100%;height:3.12rem;min-height:46px;padding:0 .9rem;margin:.42rem 0 1.08rem;border:1px solid #dadbe4;border-radius:.74rem;background:#fbfbfd;transition:border-color .15s,box-shadow .15s}
+#lookup-phone,#entry input:not([type=range]) {font:inherit;font-size:16px;color:inherit;width:100%;height:3.12rem;min-height:46px;padding:0 .9rem;margin:.42rem 0 1.08rem;border:1px solid #dadbe4;border-radius:.74rem;background:#fbfbfd;transition:border-color .15s,box-shadow .15s}
 #entry input::placeholder {color:#878691}
 #entry input:not([type=range]):focus {outline:none;border-color:var(--accent);background:white;box-shadow:0 0 0 3px #6448fc1a}
 .quantity,.adjust,.scale div {display:flex;align-items:center;justify-content:space-between;gap:.65rem}
@@ -403,3 +389,21 @@ dialog .action:hover {background:var(--paper);border-color:var(--accent)}
 }
 .intro .dates {display:block;margin-top:.75rem;font-size:.94em}
 .dates strong {font-weight:680;white-space:nowrap}
+.check-link {display:block;margin:1rem auto 0;min-height:44px;border-radius:12px;background:#ffffffdf;padding:0 1.25rem;color:var(--deep);font-weight:650;box-shadow:0 2px 10px #32266b12}
+.closing p {max-width:33rem;text-wrap:balance}
+#numbers {max-height:92dvh;background:linear-gradient(transparent,#fff 11rem),url(assets/dawn.webp) center top/cover}
+#numbers .round {width:44px;height:44px;background:#ffffffc9}
+#numbers h2 {margin-top:1.8rem}
+#lookup {position:static;margin-top:1.3rem}
+#lookup label {font-weight:650}
+#lookup-hint {color:var(--muted)}
+#lookup .cta {width:100%;font-weight:620;gap:.6rem;padding:0 .6rem}
+#lookup .cta:disabled {opacity:.6}
+#lookup-result:not(:empty) {margin-top:1.25rem;padding:1rem;background:#f6f4ff;border-radius:14px;overflow-wrap:anywhere}
+#lookup-result div {display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 .85rem}
+#lookup-result b {background:white;color:var(--deep);border-radius:.5rem;padding:.35rem .55rem}
+#lookup-result strong {font-size:1.3rem}
+@media(prefers-reduced-motion:no-preference){
+  #numbers[open] {animation:claim-lift .45s ease-out backwards}
+  #numbers[open]::backdrop {animation:claim-shade .35s ease-out backwards}
+}

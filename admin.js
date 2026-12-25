@@ -20,6 +20,10 @@ function render() {
     const link = text('a',item.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'));
     link.href = 'tel:+1'+item.phone;
     contact.append(text('strong',item.name),link);
+    if (item.numbers.length) {
+      const total = item.numbers.reduce((sum,n)=>sum+n,0);
+      contact.append(text('p', item.numbers.map(n=>'#'+n).join(', ')+' · $'+total+' total'));
+    }
     li.append(contact,text('time',date.format(new Date(item.created_at))),text('span',item.spots+(item.spots===1?' spot':' spots')));
     list.append(li);
   }
