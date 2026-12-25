@@ -37,11 +37,11 @@
 
       <div class="copy">
         <a class="badge" href="#clock">
-          <b><i class="icon broadcast"></i><span id="date-label">Live Jan 1</span></b>
+          <b><i class="icon broadcast"></i><span id="date-label">Live Jan 8</span></b>
           <span>Fallow Raffle <span class="divider">|</span> Lexington, Texas</span>
         </a>
         <h1 id="page-title"><span>One hunter wins an</span> <span>$8,000 fallow hunt.</span></h1>
-        <p class="intro" id="intro">Our system randomly assigns each spot a unique number from 1 to 126. If you get #25, you pay $25. Watch the live drawing on <span id="draw-day">New Year’s Day</span>.</p>
+        <p class="intro" id="intro">Each spot gets a unique random number from 1 to 126. If you get #25, you pay $25.<span class="dates">Get your number on <strong id="assign-day">January 6 at 5 PM CST</strong>.<br>Watch the live drawing on <strong id="draw-day">January 8 at 5 PM CST</strong>.</span></p>
         <a class="cta" href="#claim" data-event><strong>Claim my spot</strong><i class="icon right"></i></a>
         <a class="steps" href="#prices" aria-label="Claim a spot, get a random number, pay that amount, then join the live drawing. See how it works.">
           <span><b><em>Step </em>1</b>Claim a spot</span>
@@ -78,7 +78,7 @@
           <a href="#prices"><b class="amount">$1</b><small>Lowest price</small></a>
           <a href="#prices"><b class="amount">$126</b><small>Highest price</small></a>
           <a href="#faq"><b><i class="icon trophy"></i>$8,000</b><small>Hunt value</small></a>
-          <a href="#clock"><b><i class="icon date"></i><span id="short-date">January 1</span></b><small>Drawing date</small></a>
+          <a href="#clock"><b><i class="icon date"></i><span id="short-date">January 8</span></b><small>Drawing date</small></a>
           <a href="#faq"><b><img src="assets/triplett.png" alt="">Fallow</b><small>Species</small></a>
           <a href="#prices"><b>$63.50</b><small>Average price</small></a>
           <a href="#prices"><b><i class="icon shuffle"></i>No repeats</b><small>How it works</small></a>
@@ -94,7 +94,7 @@
             <div><b data-unit="seconds">00</b><span>Seconds</span></div>
           </div>
           <p id="announcement" role="status" hidden></p>
-          <time id="date" datetime="2027-01-01">Friday, January 1, 2027</time>
+          <time id="date" datetime="2027-01-08T17:00:00-06:00">Friday, January 8, 2027 at 5 PM CST</time>
         </div>
         <button type="button" id="reminder"><i class="icon date"></i>Add drawing to calendar</button>
       </div>
@@ -151,8 +151,8 @@
           <p id="claim-help">Select “Claim my spot,” enter your name and phone number, then choose up to 25 spots. Each spot gets a different number.</p>
         </details>
         <details>
-          <summary>When is the drawing?<i class="icon toggle"></i></summary>
-          <p id="schedule">Friday, January 1, 2027. The time will be announced here.</p>
+          <summary>When do I get my number and when is the drawing?<i class="icon toggle"></i></summary>
+          <p id="schedule">Get your number on Wednesday, January 6 at 5 PM CST. Watch the live drawing on Friday, January 8 at 5 PM CST.</p>
         </details>
         <details>
           <summary>Can two people get the same number?<i class="icon toggle"></i></summary>
@@ -164,7 +164,7 @@
     <section id="return" class="closing">
       <img src="assets/meadow-bucks.webp" loading="lazy" alt="Fallow bucks in a meadow at sunrise">
       <div>
-        <h2 id="closing-title">Join us on New Year’s Day</h2>
+        <h2 id="closing-title">Join us on January 8</h2>
         <p id="closing-copy">Have your number handy when we draw the winner.</p>
         <a class="cta" href="#claim" data-event><strong>Claim my spot</strong><i class="icon right"></i></a>
       </div>
@@ -222,7 +222,7 @@
     </div>
     <div id="confirmed" hidden>
       <h2 id="confirmed-title" tabindex="-1">We’ve got you locked in for <span></span>.</h2>
-      <p>Good luck! Tune in for the live drawing on <strong id="confirmed-date"></strong>.</p>
+      <p>Get your <span id="number-label">number</span> on <strong id="confirmed-assignment"></strong>. Tune in for the live drawing on <strong id="confirmed-date"></strong>. Good luck!</p>
       <button type="button" class="cta" id="done">Done</button>
     </div>
     <p class="preview">Triplett Ranch will use your number to contact you about the raffle.</p>

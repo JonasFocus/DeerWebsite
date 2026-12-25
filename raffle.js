@@ -8,21 +8,26 @@ const results = config.results;
 const assigned = Array.isArray(results) && results.length === count &&
   new Set(results).size === count && results.every(n => Number.isInteger(n) && n >= 1 && n <= count);
 const stream = /^https?:\/\//i.test(config.liveUrl) ? config.liveUrl : '';
+const assignAt = Date.parse(config.assignAt);
 const drawAt = Date.parse(config.drawAt);
 const central = options => new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago', ...options});
 const dayLabel = central({weekday:'long', month:'long', day:'numeric', year:'numeric'}).format(drawAt);
 const shortLabel = central({month:'short', day:'numeric'}).format(drawAt);
-const hour = central({hour:'numeric', minute:'2-digit'}).format(drawAt).replace(':00', '') + ' Central';
+const timeLabel = when => central({hour:'numeric', minute:'2-digit', timeZoneName:'short'}).format(when).replace(':00', '');
+const hour = timeLabel(drawAt);
+const eventLabel = (when, weekday) => central({weekday, month:'long', day:'numeric'}).format(when) + ' at ' + timeLabel(when);
+const assignment = eventLabel(assignAt, 'long');
+const drawing = eventLabel(drawAt, 'long');
 const dateFormat = central({year:'numeric', month:'2-digit', day:'2-digit'});
 const dateKey = time => {
   const [month, day, year] = dateFormat.format(time).split('/');
   return year + '-' + month + '-' + day;
 };
 const drawDay = dateKey(drawAt);
-const holiday = drawDay.endsWith('-01-01') ? 'New Year’s Day' : shortLabel;
+
 const actions = all('[data-event]');
 const extras = new URLSearchParams(location.search);
-// To preview another phase locally, append ?now=2027-01-01T10:00:00-06:00.
+// To preview another phase locally, append ?now=2027-01-07T10:00:00-06:00.
 const preview = Date.parse(extras.get('now'));
 const offset = Number.isFinite(preview) ? preview - Date.now() : 0;
 
@@ -42,7 +47,7 @@ function setupCalendar() {
     ? [utc(drawAt), utc(drawAt + 3600000)]
     : [drawDay.replaceAll('-', ''), utc(tomorrow).slice(0, 8)];
   const title = 'Live drawing: Triplett Ranch fallow hunt';
-  const info = 'Pay the amount that matches your assigned number before the drawing. Join us live to see who wins the hunt.' +
+  const info = 'Number assignment on ' + assignment + '. Pay the amount that matches your assigned number before the drawing. Join us live to see who wins the hunt.' +
     (stream ? ' ' + stream : '');
   byId('event-day').textContent = dayLabel;
   byId('event-time').textContent = config.hourConfirmed ? hour :
@@ -180,7 +185,9 @@ function setupEntry() {
     }
     byId('confirmed-title').querySelector('span').textContent =
       quantity + (quantity === 1 ? ' spot' : ' spots');
-    byId('confirmed-date').textContent = dayLabel + (config.hourConfirmed ? ' at ' + hour : '');
+    byId('number-label').textContent = quantity === 1 ? 'number' : 'numbers';
+    byId('confirmed-assignment').textContent = assignment;
+    byId('confirmed-date').textContent = drawing;
     review.hidden = head.hidden = true;
     confirmed.hidden = false;
     dialog.setAttribute('aria-labelledby', 'confirmed-title');
@@ -218,34 +225,37 @@ function setupEntry() {
 }
 
 function showPhase(phase) {
-  const before = phase === 'before';
+  const before = phase === 'before' || phase === 'assigned';
   const today = phase === 'today';
   const date = byId('date');
   date.dateTime = config.hourConfirmed ? config.drawAt : drawDay;
-  date.textContent = dayLabel + (config.hourConfirmed ? ', ' + hour : '');
+  date.textContent = dayLabel + (config.hourConfirmed ? ' at ' + hour : '');
   byId('short-date').textContent = central({month:'long', day:'numeric'}).format(drawAt);
-  byId('schedule').textContent = date.textContent + '.' +
-    (before && !config.hourConfirmed ? ' We’ll post the start time here. For now, the countdown ends at midnight Central as the day begins.' : '');
+  byId('schedule').textContent = 'Numbers are assigned on ' + assignment + '. The live drawing is on ' + drawing + '.';
   if (before) {
     byId('date-label').textContent = 'Live ' + shortLabel;
     if (config.hourConfirmed) {
       byId('timer-title').textContent = byId('note-title').textContent = 'Live drawing in';
       byId('units').setAttribute('aria-label', 'Time until the drawing');
     }
-    byId('draw-day').textContent = holiday;
-    byId('closing-title').textContent = 'Join us on ' + holiday;
-    if (assigned || config.spotsFull) {
-      document.querySelector('.masthead p').textContent = 'All 126 spots claimed';
-      byId('intro').textContent = 'All 126 spots are claimed. Join us live on ' + holiday + ' to see who wins.';
-      byId('claim-help').textContent = 'All 126 spots have been claimed.';
+    byId('closing-title').textContent = 'Join us on ' + eventLabel(drawAt);
+    if (phase === 'assigned' || assigned || config.spotsFull) {
+      if (phase === 'assigned') byId('claim').close();
+      const closed = phase === 'assigned' ? 'Entries are closed' : 'All 126 spots claimed';
+      document.querySelector('.masthead p').textContent = closed;
+      byId('intro').textContent = (phase === 'assigned' ? 'Have your number ready.' : 'Numbers are assigned on ' + assignment + '.') + ' Watch the live drawing on ' + drawing + '.';
+      byId('claim-help').textContent = closed + '.';
       setActions(assigned ? 'Find my number' : 'Drawing details', assigned ? '#results' : '#clock');
     } else {
+      byId('assign-day').textContent = eventLabel(assignAt);
+      byId('draw-day').textContent = eventLabel(drawAt);
       setActions('Claim my spot', '#claim');
     }
     return;
   }
 
   byId('claim').close();
+  document.querySelector('.masthead p').textContent = 'Entries are closed';
   byId('reminder').hidden = true;
   byId('claim-help').textContent = 'Entries have closed for this drawing.';
   byId('calendar').close();
@@ -274,7 +284,7 @@ const unitFields = ['days','hours','minutes','seconds'].map(key => all('[data-un
 function tick() {
   const now = Date.now() + offset;
   const left = Math.max(0, Math.ceil((drawAt - now) / 1000));
-  const next = left ? 'before' : dateKey(now) === drawDay ? 'today' : 'after';
+  const next = now < assignAt ? 'before' : left ? 'assigned' : dateKey(now) === drawDay ? 'today' : 'after';
   if (phase !== next) {
     phase = next;
     showPhase(phase);

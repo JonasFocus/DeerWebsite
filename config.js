@@ -1,11 +1,9 @@
 // Everything that may change before the drawing lives here.
 const huntSettings = {
-  // The moment the countdown reaches zero. -06:00 is Central Time in January.
-  drawAt: "2027-01-01T00:00:00-06:00",
-
-  // false: the page counts to the start of New Year's Day and shows no hour.
-  // true:  drawAt is the real start time, and the page and calendar event show it.
-  hourConfirmed: false,
+  // Registration closes when the organizer assigns numbers. January is CST.
+  assignAt: "2027-01-06T17:00:00-06:00",
+  drawAt: "2027-01-08T17:00:00-06:00",
+  hourConfirmed: true,
 
   spotsFull: false,
 

@@ -11,5 +11,5 @@ Use Node 22 or newer. Run `npm ci`, then apply schema.sql once to a fresh develo
 - The form stores a reservation for 1 to 25 spots per US phone number. The limit is 126 spots across online reservations. Enter any offline reservations separately before advertising availability.
 - /admin lists newest entries first. Search names or phone numbers and tap a number to call. Sessions last 30 minutes.
 - The organizer handles number assignment, payments and the live drawing separately. draw.html is a local-only tool. Never publish personal details in config.js.
-- Update the event date, time and stream in config.js. Until the hour is confirmed the site closes at midnight Central as the drawing day begins.
+- Update the event date, time and stream in config.js. Registration closes at assignAt. The organizer runs number assignment separately. The countdown and calendar use drawAt.
 - Keep customer details out of commits, screenshots and issue reports.

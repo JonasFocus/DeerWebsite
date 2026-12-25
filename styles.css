@@ -401,3 +401,5 @@ dialog .action:hover {background:var(--paper);border-color:var(--accent)}
   #claim .cta {min-height:52px}
   #spots {min-height:44px}
 }
+.intro .dates {display:block;margin-top:.75rem;font-size:.94em}
+.dates strong {font-weight:680;white-space:nowrap}

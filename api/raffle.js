@@ -8,7 +8,7 @@ const fail = (res, status, error) => res.status(status).json({error});
 const cookie = '__Host-ranch';
 const pin = (process.env.ADMIN_PIN || '').trim();
 const inventory = async db => {
-  if (config.spotsFull || config.results.length === 126 || Date.now() >= Date.parse(config.drawAt)) return 0;
+  if (config.spotsFull || config.results.length === 126 || Date.now() >= Date.parse(config.assignAt)) return 0;
   return 126 - Number((await db.query('SELECT coalesce(sum(spots),0) AS used FROM reservations')).rows[0].used);
 };
 
