@@ -8,8 +8,8 @@ Use Node 22 or newer. Run `npm ci`, then apply schema.sql once to a fresh develo
 
 ## Operations
 
-- The form stores a reservation for 1 to 25 spots per US phone number. The limit is 126 spots across online reservations. Enter any offline reservations separately before advertising availability.
+- The form stores a reservation for 1 to 25 spots per US phone number. The limit is 126 spots across online reservations. Use Add Entry in /admin for offline reservations before the cutoff.
 - /admin lists newest entries first. Search names or phone numbers and tap a number to call. Sessions last 30 minutes.
-- The first phone lookup or authenticated admin load at or after assignAt allocates unique random numbers to all saved spots in one transaction. The old offline draw.html is unrelated and must not be used for live entries. Payments and the winner drawing are separate.
+- Shuffle in /admin assigns unique random numbers to current spots. Repeating it before assignAt replaces all unpublished assignments. The first phone lookup or admin load at or after assignAt fills any remaining spots without changing existing assignments. The old offline draw.html is unrelated and must not be used for live entries. At drawAt, Pick a Winner requires a checkbox and final confirmation. The server draws once from all assigned spots, including unpaid spots, and records the winning number in raffle_winner. Only admins see the winner.
 - Update the event date, time and stream in config.js. Registration closes at assignAt. Phone lookup reveals numbers only, without identity verification. It does not send SMS. The countdown and calendar use drawAt.
 - Keep customer details out of commits, screenshots and issue reports.

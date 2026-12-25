@@ -27,5 +27,31 @@ li span {border-radius:10px;background:#efecff;color:var(--deep);font-weight:650
 time {font-size:13px}
 #empty {text-align:center;padding:24px 0}
 #notice:not(:empty) {color:#962a44;margin-top:20px}
-@media(max-width:530px){li {flex-wrap:wrap;gap:0 8px}time {order:3;width:100%}small {font-size:11px}}
+@media(max-width:530px){li {flex-wrap:wrap;gap:0 8px}time {order:3;width:100%;margin-top:5px}small {font-size:11px}}
 @media(prefers-reduced-motion:no-preference){main,#dashboard {animation:claim-detail .42s ease-out backwards}}
+.tools {display:grid;grid-template-columns:1fr 1.24fr;gap:9px;margin-top:18px}
+.tools button,#add {border-radius:12px;background:#efecff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;min-height:48px}
+#pick {background:var(--accent);color:white}
+#pick .icon,#shuffle .icon {color:inherit;width:18px;height:18px}
+#add {padding:0 14px;min-height:44px}
+button:disabled {opacity:.5;cursor:default}
+#timing {font-size:13px;line-height:1.5;text-align:center;color:var(--muted);margin:14px auto;text-wrap:balance}
+#winner {border-radius:16px;margin:18px 0;padding:20px;text-align:center;background:linear-gradient(115deg,#e4eaff,#f4efff,#fff4dc);overflow-wrap:anywhere}
+#winner small {font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--deep)}
+#winner h2 {margin:6px 0;font-size:26px}
+#winner p {font-size:14px}
+#panel {margin:auto;max-height:92dvh;background:linear-gradient(transparent,#fff 11rem),url(/assets/dawn.webp) center top/cover}
+#operation {position:static}
+#panel h2 {margin:10px 0;font-size:28px}
+#description {text-wrap:pretty;color:var(--muted);margin-bottom:16px}
+#manual {padding:0;margin:0;border:0;min-width:0}
+#manual input {margin:6px 0 12px}
+#manual label {color:var(--ink);font-weight:600}
+#consent {display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #ddd9ff;border-radius:12px;background:#f8f7ff;color:var(--ink);cursor:pointer}
+#agree {margin:0;flex:none;width:23px;height:23px;accent-color:var(--accent)}
+#confirm {margin-top:16px}
+#cancel {display:block;width:100%;margin-top:10px}
+#problem:not(:empty) {margin-top:12px;color:#962a44}
+#feedback:not(:empty) {color:#285642;background:#eaf8ed;border-radius:10px;padding:12px;margin-bottom:14px}
+@media(max-width:360px){.tools button{font-size:13px;gap:4px}.tools .icon{display:none}}
+@media(prefers-reduced-motion:no-preference){#panel[open],#winner:not([hidden]) {animation:claim-lift .35s ease-out backwards}}

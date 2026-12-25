@@ -23,11 +23,18 @@ const normalizePhone = phone => typeof phone === 'string' ? phone.replace(/[ +()
 
 // The first read after the cutoff assigns every reservation in one transaction.
 // Use the same lock as registration so an in-flight reservation can't be missed.
-async function assignNumbers() {
+async function assignNumbers(mode = 'fill') {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
     await db.query('LOCK TABLE reservations IN SHARE ROW EXCLUSIVE MODE');
+    if (mode === 'shuffle') {
+      if (Date.now() >= Date.parse(config.assignAt) || (await db.query('SELECT 1 FROM raffle_winner')).rowCount) {
+        await db.query('ROLLBACK');
+        return 'Published numbers are locked.';
+      }
+      await db.query('DELETE FROM assignments');
+    }
     const {rows} = await db.query(`SELECT r.id, r.spots - count(a.number)::int AS needed
       FROM reservations r LEFT JOIN assignments a ON a.reservation_id=r.id
       GROUP BY r.id HAVING count(a.number)<r.spots`);
@@ -44,6 +51,17 @@ async function assignNumbers() {
         }
       }
       await db.query('INSERT INTO assignments(number,reservation_id) SELECT * FROM unnest($1::smallint[], $2::uuid[])',[numbers,ids]);
+    }
+    if (mode === 'winner') {
+      const tickets = await db.query('SELECT number FROM assignments');
+      if (!tickets.rowCount) {
+        await db.query('ROLLBACK');
+        return 'There are no spots in this drawing.';
+      }
+      if (!(await db.query('SELECT 1 FROM raffle_winner')).rowCount) {
+        const ticket = tickets.rows[crypto.randomInt(tickets.rowCount)];
+        await db.query('INSERT INTO raffle_winner(number) VALUES ($1)', [ticket.number]);
+      }
     }
     await db.query('COMMIT');
   } catch (error) {
@@ -72,7 +90,7 @@ async function reserve(body, res, ip) {
       !name || name.length>100 || /[\x00-\x1f]/.test(name) || !/^\d{10}$/.test(phone) ||
       !Number.isInteger(spots) || spots<1 || spots>25)
     return fail(res,400,'Check your name, 10-digit phone number and spot count.');
-  if (await limited('claim:'+ip,12)) return fail(res,429,'Please wait 15 minutes before trying again.');
+  if (ip && await limited('claim:'+ip,12)) return fail(res,429,'Please wait 15 minutes before trying again.');
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
@@ -129,16 +147,28 @@ module.exports = async (req,res) => {
       await pool.query("INSERT INTO sessions VALUES ($1,now()+interval '30 minutes')",[hash(key+pin)]);
       setCookie(key,1800);
     } else {
-      if (body.action!=='list' || !token) return fail(res,401,'Sign in to view entries.');
+      if (!['list','add','shuffle','winner'].includes(body.action) || !token) return fail(res,401,'Sign in to view entries.');
       const session = await pool.query('SELECT expires FROM sessions WHERE digest=$1 AND expires>now()',[hash(token+pin)]);
       if (!session.rowCount) return fail(res,401,'Sign in to view entries.');
       expires = session.rows[0].expires.getTime();
     }
-    if (Date.now() >= Date.parse(config.assignAt)) await assignNumbers();
+    if (body.action==='add') return await reserve(body,res,null);
+    const released = Date.now() >= Date.parse(config.assignAt);
+    const canDraw = released && Date.now() >= Date.parse(config.drawAt);
+    if (body.action==='winner') {
+      if (!canDraw) return fail(res,409,'The live drawing has not started yet.');
+      if (body.confirmed !== true) return fail(res,400,'Confirm the final drawing first.');
+    }
+    if (released || body.action==='shuffle') {
+      const error = await assignNumbers(body.action==='winner' || body.action==='shuffle' ? body.action : 'fill');
+      if (error) return fail(res,409,error);
+    }
+    const winner = (await pool.query('SELECT number,drawn_at FROM raffle_winner')).rows[0] || null;
     const entries=await pool.query(`SELECT name,phone,spots,created_at,
       ARRAY(SELECT number FROM assignments WHERE reservation_id=r.id ORDER BY number) AS numbers
       FROM reservations r ORDER BY created_at DESC`);
-    return res.json({entries:entries.rows,expires});
+    return res.json({entries:entries.rows,expires,winner,now:Date.now(),
+      assignAt:config.assignAt,drawAt:config.drawAt,released,canDraw,closed:released || config.spotsFull});
   } catch {
     return fail(res,503,'Couldn’t reach the database. Please try again.');
   }

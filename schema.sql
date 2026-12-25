@@ -18,3 +18,8 @@ CREATE TABLE assignments (
   number smallint PRIMARY KEY CHECK (number BETWEEN 1 AND 126),
   reservation_id uuid NOT NULL REFERENCES reservations(id)
 );
+CREATE TABLE raffle_winner (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  number smallint NOT NULL REFERENCES assignments(number),
+  drawn_at timestamptz NOT NULL DEFAULT now()
+);
