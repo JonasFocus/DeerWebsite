@@ -1,0 +1,9 @@
+.env*
+.vercel
+node_modules
+dist
+
+.claude/
+artwork/
+design-qa.md
+.DS_Store

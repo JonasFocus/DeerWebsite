@@ -1,0 +1,7 @@
+.env*
+.claude
+artwork
+draw.html
+design-qa.md
+*.sql
+*.test.cjs

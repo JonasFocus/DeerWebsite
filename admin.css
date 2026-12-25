@@ -1,0 +1,31 @@
+body {min-height:100dvh;display:flex;padding:clamp(12px,4vw,48px);background:linear-gradient(#ffffff20,#f5f3fd 95%), url(/assets/dawn.webp) center top/cover fixed}
+main {margin:auto;width:min(100%,400px);background:white;border:1px solid #ffffffaa;padding:clamp(20px,5vw,38px);box-shadow:0 26px 80px #3624721a;border-radius:24px}
+main:has(#dashboard:not([hidden])) {width:min(100%,720px)}
+header, header a,.row,li {display:flex;align-items:center;justify-content:space-between;gap:10px}
+header a {text-transform:uppercase;font-weight:750;letter-spacing:.1em;font-size:12px}
+header img {border-radius:10px}
+header {margin-bottom:26px}
+h1 {font-size:clamp(26px,6vw,38px);letter-spacing:-.055em;margin:0}
+h2 {font-size:22px}
+label,small,#empty,time {color:var(--muted)}
+label {display:block;margin-top:9px}
+input {display:block;min-width:0;width:100%;border:1px solid #dfdfee;background:#fafaff;border-radius:13px;padding:13px;font-size:16px;margin:14px 0}
+#pin {font-size:28px;letter-spacing:.55em;padding-left:.55em;padding-right:0;text-align:center;margin:22px 0 14px}
+button {min-height:44px;color:var(--deep);font-weight:650}
+.cta {width:100%}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;text-align:center;font-size:13px;color:var(--muted)}
+.stats div+div {border-left:1px solid #e9e8f2}
+.stats b {display:block;font-size:30px;color:var(--ink);letter-spacing:-.05em}
+.stats div:first-child b {color:var(--accent)}
+progress {display:block;appearance:none;border:0;width:100%;height:8px;border-radius:6px;overflow:hidden;background:#eeecff;accent-color:var(--accent);margin:18px 0 32px}
+progress::-webkit-progress-bar {background:#eeecff}
+progress::-webkit-progress-value {background:var(--accent)}
+li {border-top:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere}
+li div {flex:1;min-width:0}
+li a {color:var(--deep);display:block;padding:9px 0;font-weight:550}
+li span {border-radius:10px;background:#efecff;color:var(--deep);font-weight:650;padding:6px 10px;font-size:14px}
+time {font-size:13px}
+#empty {text-align:center;padding:24px 0}
+#notice:not(:empty) {color:#962a44;margin-top:20px}
+@media(max-width:530px){li {flex-wrap:wrap;gap:0 8px}time {order:3;width:100%}small {font-size:11px}}
+@media(prefers-reduced-motion:no-preference){main,#dashboard {animation:claim-detail .42s ease-out backwards}}

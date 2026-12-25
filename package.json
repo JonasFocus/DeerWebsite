@@ -1,0 +1,1 @@
+{"name":"fallow-raffle","private":true,"scripts":{"build":"mkdir -p dist && cp -R assets index.html admin.html styles.css config.js raffle.js admin.js admin.css dist/"},"dependencies":{"pg":"^8.23.1"}}

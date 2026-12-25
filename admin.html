@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Fallow Raffle | Admin</title>
+  <link rel="icon" href="/assets/ranch.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><a href="/"><img src="/assets/ranch.png" alt="" width="38" height="38">Triplett Ranch</a><button id="logout" hidden>Sign out</button></header>
+    <form id="login">
+      <h1>Fallow Raffle</h1>
+      <label for="pin">Enter your four-digit admin code</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required pattern="[0-9]{4}" placeholder="••••">
+      <button class="cta">View dashboard</button>
+    </form>
+    <section id="dashboard" hidden>
+      <div class="row"><h1>Fallow Raffle</h1><button id="refresh">Refresh</button></div>
+      <div class="stats">
+        <div><b id="used"></b>Claimed</div>
+        <div><b id="left"></b>Available</div>
+        <div><b id="people"></b>Entrants</div>
+      </div>
+      <progress max="126" value="0" aria-label="Spots claimed"></progress>
+      <div class="row"><h2>Entries</h2><small>Newest first · Central time</small></div>
+      <input type="search" id="search" aria-label="Search entries" placeholder="Search by name or phone">
+      <ul id="entries"></ul>
+      <p id="empty"></p>
+    </section>
+    <p role="alert" id="notice"></p>
+  </main>
+</body>
+</html>

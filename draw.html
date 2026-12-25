@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spot assignments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--coat:#007a44;--coat2:#ffffff;--blaze:#ffd12e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--coat);color:#fff;font:400 17px/1.45 "Inter Tight",system-ui,sans-serif;padding:clamp(14px,2vw,28px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(14px,2vw,28px)}
+h1,p,ol{margin:0;padding:0}
+.stage{background:url(assets/sky.webp) 50% 0/cover;color:#24140f;border-radius:24px;padding:clamp(20px,2.6vw,36px);display:flex;flex-direction:column;min-height:min(640px,80vh)}
+h1{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.stage>p{color:#54403a}
+.big{margin:auto 0}
+.big span{display:block;font-size:clamp(24px,2.6vw,36px);font-weight:600;letter-spacing:-.03em}
+.big b{display:block;font-weight:500;font-size:clamp(96px,15vw,230px);line-height:.95;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.big b.in{animation:in .5s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{transform:translateY(14%);opacity:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:500;line-height:1;min-height:52px;padding:0 20px;border-radius:14px;background:#fff;color:#24140f}
+#next{background:linear-gradient(#06b76b,#008a4c);color:#fff;box-shadow:0 5px 0 #06512f;flex:1 1 200px;font-weight:600;font-size:20px;min-height:64px}
+#next:active{transform:translateY(4px);box-shadow:0 1px 0 #06512f}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--blaze);outline-offset:3px}
+#msg{min-height:1.5em;margin-top:14px;font-size:15px}
+ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;align-content:start}
+li{background:var(--coat2);border-radius:8px;padding:6px 9px;font-size:13px;color:#5d6361;line-height:1.25}
+li b{display:block;min-height:1.25em;font-size:19px;font-weight:600;color:#1a1c1b;letter-spacing:-.03em}
+li.at{background:var(--blaze);color:#24140f}li.at b{color:#24140f}
+@media(max-width:820px){body{grid-template-columns:minmax(0,1fr)}.stage{min-height:520px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="stage">
+  <h1>Triplett Ranch fallow hunt</h1>
+  <p id="count"></p>
+  <div class="big" aria-live="polite"><span id="who"></span><b id="num"></b></div>
+  <div class="row"><button id="next">Draw</button><button id="auto">Assign the rest</button><button id="copy">Copy results</button><button id="reset">Start over</button></div>
+  <p id="msg" role="status"></p>
+</section>
+<ol id="grid" aria-label="Spots and prices"></ol>
+<script>
+{
+const N=126, KEY='fallow-drawing-2027', $=id=>document.getElementById(id);
+let got=[]; try{const v=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(v)&&v.length<=N&&new Set(v).size===v.length&&v.every(n=>Number.isInteger(n)&&n>=1&&n<=N))got=v}catch{}
+let timer=0, arm=0;
+// Unbiased pick: throw away values past the last full multiple of n.
+function pick(n){const a=new Uint32Array(1), top=2**32-2**32%n; do crypto.getRandomValues(a); while(a[0]>=top); return a[0]%n}
+function draw(){
+  if(got.length>=N)return stop();
+  const used=new Set(got), left=[]; for(let i=1;i<=N;i++)if(!used.has(i))left.push(i);
+  got.push(left[pick(left.length)]);
+  try{localStorage.setItem(KEY,JSON.stringify(got))}catch{$('msg').textContent='This browser is not saving results. Keep the page open.'}
+  paint(true); if(got.length===N)stop();
+}
+function stop(){clearInterval(timer);timer=0;paint()}
+function paint(fresh){
+  const k=got.length;
+  $('count').textContent=k?`${k} of ${N} assigned`:`${N} spots. Each spot gets one unique number and pays that amount.`;
+  $('who').textContent=k?`Spot ${k}`:'Ready for spot 1';
+  $('num').textContent=k?'$'+got[k-1]:'$';
+  if(fresh){$('num').className='';void $('num').offsetWidth;$('num').className='in'}
+  $('next').textContent=k===N?'All 126 assigned':`Assign spot ${k+1}`;
+  $('next').disabled=k===N||!!timer; $('auto').disabled=k===N; $('auto').textContent=timer?'Pause':'Assign the rest';
+  $('copy').disabled=k<N; $('reset').disabled=!k||!!timer;
+  $('grid').innerHTML=Array.from({length:N},(_,i)=>`<li class="${i===k-1?'at':''}">${i+1}<b>${i<k?'$'+got[i]:''}</b></li>`).join('');
+}
+$('next').onclick=()=>{$('msg').textContent='';draw()};
+$('auto').onclick=()=>{$('msg').textContent='';if(timer)return stop();timer=setInterval(draw,900);draw();};
+$('copy').onclick=async()=>{const t='['+got.join(', ')+']';
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it after "results:" in config.js.'}
+  catch{$('msg').textContent=t}};
+$('reset').onclick=()=>{
+  if(!arm){arm=setTimeout(()=>{arm=0;$('reset').textContent='Start over';$('msg').textContent=''},5000);
+    $('reset').textContent='Erase results';$('msg').textContent='This clears every number drawn. Press again to confirm.';return}
+  clearTimeout(arm);arm=0;got=[];try{localStorage.removeItem(KEY)}catch{}$('reset').textContent='Start over';$('msg').textContent='';paint()};
+paint();
+}
+</script>
+</body>
+</html>
