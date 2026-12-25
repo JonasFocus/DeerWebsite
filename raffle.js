@@ -256,7 +256,7 @@ function showPhase(phase) {
   byId('announcement').hidden = false;
   byId('date-label').textContent = today ? 'Today' : shortLabel;
   byId('closing-title').textContent = status;
-  byId('intro').textContent = today ? 'Have your number handy. We’re drawing the winner of the $10,000 hunt today.' :
+  byId('intro').textContent = today ? 'Have your number handy. We’re drawing the winner of the $8,000 hunt today.' :
     'Thanks to everyone who took part in the Triplett Ranch fallow raffle.';
   if (today && stream) {
     byId('closing-copy').textContent = 'Join us live to see who wins the hunt.';
